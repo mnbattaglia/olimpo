@@ -39,14 +39,15 @@ h1 { color: gold; }
 .inputs {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .inputs input {
-  width: 45px;
+  width: 12vw;
+  max-width: 45px;
   height: 55px;
-  font-size: 24px;
+  font-size: 22px;
   text-align: center;
   border-radius: 10px;
   border: 2px solid gold;
@@ -70,6 +71,7 @@ button {
   border: none;
   padding: 10px 20px;
   border-radius: 10px;
+  margin-top: 10px;
 }
 
 .start-screen h2 { color: gold; }
@@ -98,7 +100,6 @@ button {
 </div>
 
 <div id="game" class="hidden">
-
   <div id="questionText" class="question"></div>
   <div id="answerInputs" class="inputs"></div>
 
@@ -114,7 +115,6 @@ button {
     <button onclick="checkCode()">Validar código</button>
     <div id="codeResult"></div>
   </div>
-
 </div>
 
 <div id="finalScreen" class="hidden final"></div>
@@ -190,8 +190,14 @@ function loadQuestion() {
 
   for (let i = 0; i < q.a.length; i++) {
     const input = document.createElement("input");
+
+    input.setAttribute("inputmode", "text");
+    input.setAttribute("autocomplete", "off");
+
+    input.addEventListener("input", (e) => handleInput(e, input));
     input.addEventListener("keydown", (e) => handleKey(e, input));
     input.addEventListener("focus", () => input.select());
+
     container.appendChild(input);
   }
 
@@ -199,23 +205,22 @@ function loadQuestion() {
   document.getElementById("result").innerText = "";
 }
 
-function handleKey(e, input) {
-  const key = e.key;
+function handleInput(e, input) {
+  let value = input.value;
+  value = value.slice(-1).toUpperCase();
+  input.value = value;
 
-  if (/^[a-zA-Z0-9]$/.test(key)) {
-    e.preventDefault();
-    input.value = key.toUpperCase();
+  if (value !== "") {
     const next = input.nextElementSibling;
     if (next) next.focus();
   }
+}
 
-  if (key === "Backspace") {
-    e.preventDefault();
+function handleKey(e, input) {
+  if (e.key === "Backspace") {
     if (input.value === "") {
       const prev = input.previousElementSibling;
       if (prev) prev.focus();
-    } else {
-      input.value = "";
     }
   }
 }
@@ -272,8 +277,13 @@ function generateCodeInputs() {
 
   for (let i = 0; i < 4; i++) {
     const input = document.createElement("input");
+
+    input.setAttribute("inputmode", "text");
+
+    input.addEventListener("input", (e) => handleInput(e, input));
     input.addEventListener("keydown", (e) => handleKey(e, input));
     input.addEventListener("focus", () => input.select());
+
     container.appendChild(input);
   }
 }
