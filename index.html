@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío del Olimpo</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  background: url('https://images.unsplash.com/photo-1505664194779-8beaceb93744') no-repeat center center;
+  background-size: cover;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.container {
+  background: rgba(0,0,0,0.75);
+  border-radius: 20px;
+  padding: 20px;
+  max-width: 500px;
+  margin: auto;
+}
+
+h1 { color: gold; }
+
+.hidden { display: none; }
+
+.question {
+  margin: 20px 0;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.inputs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.inputs input {
+  width: 45px;
+  height: 55px;
+  font-size: 24px;
+  text-align: center;
+  border-radius: 10px;
+  border: 2px solid gold;
+}
+
+.correct {
+  animation: bounce 0.4s ease, glow 0.6s ease;
+  border-color: #00ffcc;
+}
+
+@keyframes bounce {
+  40% { transform: scale(1.3); }
+}
+
+@keyframes glow {
+  50% { box-shadow: 0 0 15px gold; }
+}
+
+button {
+  background: gold;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+}
+
+.start-screen h2 { color: gold; }
+
+.final {
+  font-size: 22px;
+  color: #00ffcc;
+  animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="startScreen" class="start-screen">
+  <h2>⚡ Prueba de los Dioses ⚡</h2>
+  <p>Solo quienes conocen los secretos del Olimpo podrán completar este desafío...</p>
+  <button onclick="startGame()">Comenzar aventura</button>
+</div>
+
+<div id="game" class="hidden">
+
+  <div id="questionText" class="question"></div>
+  <div id="answerInputs" class="inputs"></div>
+
+  <button onclick="checkAnswer()">Responder</button>
+
+  <div id="result"></div>
+
+  <div id="hintSection" class="hidden">
+    <p id="hintText"></p>
+
+    <h3>Ingresá el código</h3>
+    <div id="codeInputs" class="inputs"></div>
+    <button onclick="checkCode()">Validar código</button>
+    <div id="codeResult"></div>
+  </div>
+
+</div>
+
+<div id="finalScreen" class="hidden final"></div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "¿Quién fue el dios del viento del oeste, asociado con la llegada de la primavera y los vientos suaves?",
+    a: "CEFIRO",
+    hint: "Cajón de la cocina",
+    code: "A123"
+  },
+  {
+    q: "¿En qué lugar sagrado de la antigua Grecia se originaban las profecías del famoso oráculo?",
+    a: "DELFOS",
+    hint: "Ropero",
+    code: "B456"
+  },
+  {
+    q: "¿Qué dios del Olimpo era conocido por dominar el fuego y la forja, creando armas y objetos mágicos?",
+    a: "HEFESTO",
+    hint: "Microondas",
+    code: "C789"
+  },
+  {
+    q: "¿Qué diosa fue la elegida como la más bella en el juicio de París, provocando eventos que llevarían a la guerra de Troya?",
+    a: "AFRODITA",
+    hint: "Cajón de la TV",
+    code: "D111"
+  },
+  {
+    q: "¿Qué diosa del Olimpo es reconocida por su sabiduría, estrategia en la guerra y su inteligencia superior?",
+    a: "ATENEA",
+    hint: "Debajo de la cama",
+    code: "E222"
+  },
+  {
+    q: "¿Cómo se llamaba el río del inframundo que las almas de los muertos debían cruzar para llegar al reino de Hades?",
+    a: "AQUERONTE",
+    hint: "Heladera",
+    code: "F333"
+  },
+  {
+    q: "¿Qué diosa se encargó de castigar a Narciso, haciendo que se enamorara de su propio reflejo?",
+    a: "NEMESIS",
+    hint: "Despensa",
+    code: "G444"
+  },
+  {
+    q: "¿Qué titán fue condenado por los dioses a sostener el cielo sobre sus hombros por toda la eternidad?",
+    a: "ATLAS",
+    hint: "",
+    code: ""
+  }
+];
+
+let current = 0;
+
+function startGame() {
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  document.getElementById("questionText").innerText = q.q;
+
+  const container = document.getElementById("answerInputs");
+  container.innerHTML = "";
+
+  for (let i = 0; i < q.a.length; i++) {
+    const input = document.createElement("input");
+    input.addEventListener("keydown", (e) => handleKey(e, input));
+    input.addEventListener("focus", () => input.select());
+    container.appendChild(input);
+  }
+
+  document.getElementById("hintSection").classList.add("hidden");
+  document.getElementById("result").innerText = "";
+}
+
+function handleKey(e, input) {
+  const key = e.key;
+
+  if (/^[a-zA-Z0-9]$/.test(key)) {
+    e.preventDefault();
+    input.value = key.toUpperCase();
+    const next = input.nextElementSibling;
+    if (next) next.focus();
+  }
+
+  if (key === "Backspace") {
+    e.preventDefault();
+    if (input.value === "") {
+      const prev = input.previousElementSibling;
+      if (prev) prev.focus();
+    } else {
+      input.value = "";
+    }
+  }
+}
+
+function getValue(id) {
+  return Array.from(document.getElementById(id).children)
+    .map(i => i.value).join("");
+}
+
+function clearInputs(id) {
+  Array.from(document.getElementById(id).children)
+    .forEach(i => i.value = "");
+}
+
+function animateCorrect() {
+  const inputs = document.getElementById("answerInputs").children;
+  Array.from(inputs).forEach((input, i) => {
+    setTimeout(() => input.classList.add("correct"), i * 80);
+  });
+}
+
+function checkAnswer() {
+  const value = getValue("answerInputs");
+  const correct = questions[current].a;
+
+  if (value === correct) {
+    animateCorrect();
+    if (navigator.vibrate) navigator.vibrate(200);
+
+    if (current === questions.length - 1) {
+      document.getElementById("game").classList.add("hidden");
+      document.getElementById("finalScreen").classList.remove("hidden");
+      document.getElementById("finalScreen").innerText =
+        "🏆 ¡Felicitaciones! Sos una experta en mitología griega!";
+      launchConfetti();
+      playSound();
+      return;
+    }
+
+    document.getElementById("result").innerText = "✅ ¡Correcto!";
+    document.getElementById("hintText").innerText = questions[current].hint;
+    document.getElementById("hintSection").classList.remove("hidden");
+    generateCodeInputs();
+
+  } else {
+    document.getElementById("result").innerText = "❌ Incorrecto";
+    clearInputs("answerInputs");
+  }
+}
+
+function generateCodeInputs() {
+  const container = document.getElementById("codeInputs");
+  container.innerHTML = "";
+
+  for (let i = 0; i < 4; i++) {
+    const input = document.createElement("input");
+    input.addEventListener("keydown", (e) => handleKey(e, input));
+    input.addEventListener("focus", () => input.select());
+    container.appendChild(input);
+  }
+}
+
+function checkCode() {
+  const value = getValue("codeInputs");
+  const correct = questions[current].code;
+
+  if (value === correct) {
+    current++;
+    loadQuestion();
+  } else {
+    document.getElementById("codeResult").innerText = "❌ Código incorrecto";
+    clearInputs("codeInputs");
+  }
+}
+
+function launchConfetti() {
+  for (let i = 0; i < 80; i++) {
+    const conf = document.createElement("div");
+    conf.style.position = "fixed";
+    conf.style.width = "5px";
+    conf.style.height = "5px";
+    conf.style.background = "gold";
+    conf.style.top = Math.random() * window.innerHeight + "px";
+    conf.style.left = Math.random() * window.innerWidth + "px";
+    document.body.appendChild(conf);
+  }
+}
+
+function playSound() {
+  const audio = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+  audio.play();
+}
+</script>
+
+</body>
+</html>
